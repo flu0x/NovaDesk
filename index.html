@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>NovaDesk — Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#5B5CEB;
+    --primary-dark:#4746c9;
+    --secondary:#7C3AED;
+    --bg:#F8FAFC;
+    --success:#22C55E;
+    --success-bg:#ECFDF5;
+    --danger:#EF4444;
+    --danger-bg:#FEF2F2;
+    --warning:#F59E0B;
+    --warning-bg:#FFFBEB;
+    --ink:#0F172A;
+    --muted:#64748B;
+    --faint:#94A3B8;
+    --line:#E2E8F0;
+    --white:#FFFFFF;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.04);
+    --shadow-lg:0 20px 60px rgba(15,23,42,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-0.02em;}
+  p{margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+  [hidden]{display:none !important;}
+
+  /* ---------- LOGIN ---------- */
+  #login-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(700px 400px at 15% 15%, rgba(91,92,235,.10), transparent),
+      radial-gradient(700px 400px at 85% 85%, rgba(124,58,237,.08), transparent),
+      var(--bg);
+  }
+  .login-card{
+    width:380px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:40px 36px;
+    box-shadow:var(--shadow-lg);
+  }
+  .login-logo{
+    width:36px;height:36px;border-radius:9px;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    margin-bottom:20px;
+  }
+  .login-card h1{font-size:22px;margin-bottom:6px;}
+  .login-sub{color:var(--muted);font-size:14px;margin-bottom:28px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink);}
+  .field input{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;font-family:inherit;color:var(--ink);background:var(--white);
+    transition:border-color .15s;
+  }
+  .field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(91,92,235,.15);}
+  .btn-primary{
+    width:100%;padding:11px;border:none;border-radius:8px;background:var(--primary);
+    color:#fff;font-size:14px;font-weight:600;margin-top:6px;transition:background .15s;
+  }
+  .btn-primary:hover{background:var(--primary-dark);}
+  .login-hint{font-size:12px;color:var(--faint);text-align:center;margin-top:18px;}
+
+  /* ---------- APP SHELL ---------- */
+  #app-shell{display:flex;min-height:100vh;}
+  .sidebar{
+    width:232px;flex-shrink:0;background:var(--white);border-right:1px solid var(--line);
+    padding:20px 14px;display:flex;flex-direction:column;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px 8px;}
+  .brand .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--primary),var(--secondary));flex-shrink:0;}
+  .brand span{font-weight:800;font-size:15px;letter-spacing:-.01em;}
+  .nav-group{margin-bottom:18px;}
+  .nav-label{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;padding:0 10px;margin-bottom:6px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;border:none;background:none;width:100%;text-align:left;
+  }
+  .nav-item svg{width:17px;height:17px;flex-shrink:0;}
+  .nav-item:hover{background:var(--bg);color:var(--ink);}
+  .nav-item.active{background:#EEF0FE;color:var(--primary);font-weight:600;}
+  .nav-item .badge{margin-left:auto;background:var(--danger);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px;}
+  .sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;gap:10px;padding-left:8px;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#818CF8,var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;}
+  .sidebar-foot .who{font-size:13px;font-weight:600;line-height:1.2;}
+  .sidebar-foot .role{font-size:11.5px;color:var(--faint);}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    height:64px;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--white);
+    display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+  }
+  .topbar h2{font-size:17px;}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+  .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;width:230px;}
+  .search-box input{border:none;background:none;outline:none;font-size:13px;font-family:inherit;width:100%;color:var(--ink);}
+  .search-box svg{width:15px;height:15px;color:var(--faint);flex-shrink:0;}
+  .icon-btn{position:relative;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--white);display:flex;align-items:center;justify-content:center;}
+  .icon-btn:hover{background:var(--bg);}
+  .icon-btn svg{width:17px;height:17px;color:var(--muted);}
+  .dot-badge{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid var(--white);}
+  .wf-toggle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600;background:var(--bg);border:1px solid var(--line);padding:5px 10px 5px 12px;border-radius:20px;}
+  .switch{width:34px;height:19px;border-radius:20px;background:var(--line);position:relative;transition:background .15s;flex-shrink:0;}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+  .switch.on{background:var(--primary);}
+  .switch.on::after{left:17px;}
+
+  .page{padding:26px 28px 48px 28px;}
+
+  /* ---------- SHARED COMPONENTS ---------- */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+  .stat-label{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+  .stat-value{font-size:24px;font-weight:800;letter-spacing:-.02em;}
+  .stat-delta{font-size:12px;font-weight:600;margin-top:6px;}
+  .up{color:var(--success);}
+  .down{color:var(--danger);}
+  .neutral{color:var(--muted);}
+
+  .section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .section-row h3{font-size:15px;}
+  .link-btn{font-size:13px;font-weight:600;color:var(--primary);background:none;border:none;}
+
+  .btn{padding:8px 14px;border-radius:8px;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--white);color:var(--ink);display:inline-flex;align-items:center;gap:6px;}
+  .btn:hover{background:var(--bg);}
+  .btn-brand{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-brand:hover{background:var(--primary-dark);}
+  .btn svg{width:14px;height:14px;}
+
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700;padding:0 14px 10px 14px;border-bottom:1px solid var(--line);}
+  td{padding:13px 14px;font-size:13.5px;border-bottom:1px solid var(--line);color:var(--ink);}
+  tr:last-child td{border-bottom:none;}
+  tr.row-clickable:hover{background:var(--bg);cursor:pointer;}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;}
+  .pill-success{background:var(--success-bg);color:#15803D;}
+  .pill-warning{background:var(--warning-bg);color:#B45309;}
+  .pill-danger{background:var(--danger-bg);color:#B91C1C;}
+  .pill-muted{background:var(--bg);color:var(--muted);}
+  .pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  .two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;}
+  .activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .activity-item:last-child{border-bottom:none;}
+  .activity-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0;}
+  .activity-item .t{font-size:13px;}
+  .activity-item .time{font-size:11.5px;color:var(--faint);margin-top:2px;}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;}
+  .toolbar .search-box{width:260px;}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#F1F0FF;color:var(--secondary);}
+
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-state h4{font-size:15px;color:var(--ink);margin-bottom:6px;}
+  .empty-state p{font-size:13px;}
+
+  /* project cards */
+  .project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .project-card h4{font-size:14.5px;margin-bottom:4px;}
+  .project-card .client{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
+  .progress-track{height:6px;border-radius:10px;background:var(--line);overflow:hidden;margin:8px 0 6px 0;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:10px;}
+  .project-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;}
+  .avatars-stack{display:flex;margin-top:12px;}
+  .avatars-stack .avatar{width:24px;height:24px;font-size:10px;border:2px solid #fff;margin-left:-8px;}
+  .avatars-stack .avatar:first-child{margin-left:0;}
+
+  /* team */
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .team-card{text-align:left;}
+  .team-card .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .team-card .avatar{width:44px;height:44px;font-size:15px;position:relative;}
+  .status-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;position:absolute;bottom:-1px;right:-1px;}
+  .status-dot.online{background:var(--success);}
+  .status-dot.offline{background:var(--faint);}
+  .team-card .name{font-size:14px;font-weight:700;}
+  .team-card .role{font-size:12px;color:var(--muted);}
+
+  /* calendar */
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .cal-day{background:var(--white);min-height:96px;padding:8px;font-size:12px;color:var(--faint);}
+  .cal-day.dow{background:#FBFCFE;min-height:auto;padding:10px 8px;text-align:center;font-weight:700;color:var(--muted);font-size:11.5px;text-transform:uppercase;}
+  .cal-day .num{color:var(--ink);font-weight:700;font-size:12.5px;}
+  .cal-day.today{background:#F5F5FF;}
+  .cal-event{margin-top:6px;font-size:10.5px;font-weight:600;padding:3px 6px;border-radius:5px;background:#EEF0FE;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cal-event.deadline{background:var(--danger-bg);color:#B91C1C;}
+  .cal-event.reminder{background:var(--warning-bg);color:#B45309;}
+
+  /* notifications */
+  .notif-item{display:flex;gap:14px;padding:14px 6px;border-bottom:1px solid var(--line);}
+  .notif-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .notif-icon svg{width:16px;height:16px;}
+  .notif-item .txt{font-size:13.5px;}
+  .notif-item .time{font-size:11.5px;color:var(--faint);margin-top:3px;}
+  .notif-item.unread{background:#FAFAFF;}
+
+  /* settings tabs */
+  .settings-layout{display:grid;grid-template-columns:200px 1fr;gap:24px;}
+  .settings-tabs{display:flex;flex-direction:column;gap:2px;}
+  .settings-tabs button{text-align:left;padding:9px 12px;border-radius:8px;border:none;background:none;font-size:13.5px;font-weight:500;color:var(--muted);}
+  .settings-tabs button.active{background:var(--white);border:1px solid var(--line);color:var(--ink);font-weight:600;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+
+  /* invoice new / detail */
+  .invoice-form-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;}
+  .line-item{display:grid;grid-template-columns:2.2fr 0.7fr 1fr auto;gap:10px;margin-bottom:8px;align-items:center;}
+  .line-item input{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit;}
+  .remove-line{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--faint);flex-shrink:0;}
+  .summary-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;}
+  .summary-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .summary-row.total{font-size:16px;font-weight:800;color:var(--ink);border-top:1px dashed var(--line);padding-top:10px;margin-top:4px;}
+
+  .invoice-doc{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:32px;}
+  .invoice-doc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;}
+  .invoice-doc h1{font-size:20px;}
+  .invoice-doc .num{color:var(--muted);font-size:13px;margin-top:2px;}
+
+  /* toast */
+  #toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:13.5px;font-weight:500;
+    display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:var(--shadow-lg);z-index:200;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #toast .check{width:18px;height:18px;border-radius:50%;background:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  #toast .check svg{width:11px;height:11px;color:#fff;}
+
+  /* drawer */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100vh;width:400px;background:#fff;z-index:100;
+    box-shadow:-10px 0 40px rgba(15,23,42,.15);transform:translateX(100%);transition:transform .25s ease;
+    padding:26px 26px 26px 26px;overflow-y:auto;
+  }
+  .drawer.show{transform:translateX(0);}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+  .drawer-close{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;}
+
+  /* wireframe mode override */
+  body.wireframe *{
+    font-family:'Inter',sans-serif !important;
+    animation:none !important;
+    color:#1f2933 !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+  }
+  body.wireframe .brand .mark,
+  body.wireframe .login-logo,
+  body.wireframe .avatar,
+  body.wireframe .progress-fill,
+  body.wireframe .tag,
+  body.wireframe .pill,
+  body.wireframe .nav-item.active,
+  body.wireframe .btn-brand{background:#D6DAE1 !important;color:#1f2933 !important;}
+  body.wireframe .pill::before{display:none;}
+  body.wireframe #login-screen{background:#EDEFF2 !important;}
+  body.wireframe .card, body.wireframe .project-card, body.wireframe .invoice-doc,
+  body.wireframe .sidebar, body.wireframe .topbar, body.wireframe .login-card,
+  body.wireframe .summary-box, body.wireframe .cal-day, body.wireframe .team-card{
+    background:#fff !important;border:1px solid #C7CDD6 !important;border-radius:4px !important;
+  }
+  body.wireframe .stat-value, body.wireframe h1, body.wireframe h2, body.wireframe h3, body.wireframe h4{color:#1f2933 !important;}
+  body.wireframe .cal-event{border:1px solid #C7CDD6 !important;}
+  body.wireframe .btn{border-radius:4px !important;}
+  body.wireframe .switch.on{background:#8A93A3 !important;}
+  body.wireframe .stat-delta, body.wireframe .link-btn, body.wireframe th{color:#5b6472 !important;}
+
+  ::selection{background:rgba(91,92,235,.2);}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo"></div>
+    <h1>Masuk ke NovaDesk</h1>
+    <p class="login-sub">Kelola client, invoice, dan tim dalam satu tempat.</p>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" value="dian@rumahkopi.id">
+    </div>
+    <div class="field">
+      <label>Kata sandi</label>
+      <input type="password" value="••••••••">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Masuk</button>
+    <p class="login-hint">Prototype — klik Masuk untuk lanjut ke dashboard</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="mark"></div><span>NovaDesk</span></div>
+
+    <div class="nav-group">
+      <button class="nav-item active" data-page="dashboard" onclick="goto('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-page="clients" onclick="goto('clients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><circle cx="17" cy="8" r="2.6"/><path d="M15 14.2c2.6.3 4.5 2.4 4.5 5.8"/></svg>
+        Client
+      </button>
+      <button class="nav-item" data-page="projects" onclick="goto('projects')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 4v5"/></svg>
+        Project
+      </button>
+      <button class="nav-item" data-page="invoices" onclick="goto('invoices')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l3 3v17H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+        Invoice
+      </button>
+      <button class="nav-item" data-page="calendar" onclick="goto('calendar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Calendar
+      </button>
+      <button class="nav-item" data-page="team" onclick="goto('team')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3.3 2.4-5.6 5.5-5.6s5.5 2.3 5.5 5.6M14.7 14.7c2.3.3 4.3 2.2 4.3 5.3"/></svg>
+        Team
+      </button>
+      <button class="nav-item" data-page="notifications" onclick="goto('notifications')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 5.5-2 7-2 7h16s-2-1.5-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        Notification
+        <span class="badge">3</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Lainnya</div>
+      <button class="nav-item" data-page="settings" onclick="goto('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.1a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1h-.1a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6v-.1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg>
+        Settings
+      </button>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="avatar">D</div>
+      <div>
+        <div class="who">Dian Kusuma</div>
+        <div class="role">Pemilik — Rumah Kopi</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Cari client, project, invoice...">
+        </div>
+        <div class="wf-toggle" onclick="toggleWireframe()">
+          Wireframe
+          <div class="switch" id="wf-switch"></div>
+          Hi-Fi
+        </div>
+        <button class="icon-btn" onclick="goto('notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 5.5-2 7-2 7h16s-2-1.5-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="dot-badge"></span>
+        </button>
+        <div class="avatar" style="width:34px;height:34px;">D</div>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page" id="page-dashboard">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-label">Pendapatan Bulan Ini</div>
+          <div class="stat-value">Rp 42,8jt</div>
+          <div class="stat-delta up">▲ 18% dari bulan lalu</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Invoice Belum Dibayar</div>
+          <div class="stat-value">Rp 12,4jt</div>
+          <div class="stat-delta neutral">5 invoice menunggu</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Project Aktif</div>
+          <div class="stat-value">7</div>
+          <div class="stat-delta neutral">2 mendekati deadline</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Task Hari Ini</div>
+          <div class="stat-value">4</div>
+          <div class="stat-delta down">1 lewat tenggat</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-row">
+            <h3>Pemasukan 6 Bulan Terakhir</h3>
+            <button class="link-btn">Lihat detail</button>
+          </div>
+          <svg viewBox="0 0 560 180" width="100%" height="180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5B5CEB" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#5B5CEB" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polyline points="0,140 90,120 180,130 270,80 360,95 450,50 560,60" fill="none" stroke="#5B5CEB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="0,140 90,120 180,130 270,80 360,95 450,50 560,60 560,180 0,180" fill="url(#areaFill)"/>
+            <g fill="#5B5CEB"><circle cx="0" cy="140" r="4"/><circle cx="90" cy="120" r="4"/><circle cx="180" cy="130" r="4"/><circle cx="270" cy="80" r="4"/><circle cx="360" cy="95" r="4"/><circle cx="450" cy="50" r="4"/><circle cx="560" cy="60" r="4"/></g>
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:6px;">
+            <span>Feb</span><span>Mar</span><span>Apr</span><span>Mei</span><span>Jun</span><span>Jul</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-row"><h3>Aktivitas Terbaru</h3></div>
+          <div class="activity-item"><div class="activity-dot"></div><div><div class="t"><b>Rafi</b> menyelesaikan task "Revisi logo"</div><div class="time">12 menit lalu</div></div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--success)"></div><div><div class="t">Invoice #INV-0089 dibayar oleh Toko Sinar</div><div class="time">1 jam lalu</div></div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--warning)"></div><div><div class="t">Project "Website Katering Bu Sri" mendekati deadline</div><div class="time">3 jam lalu</div></div></div>
+          <div class="activity-item"><div class="activity-dot"></div><div><div class="t">Client baru ditambahkan: <b>Kopi Kenangan Timur</b></div><div class="time">Kemarin</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CLIENTS ===== -->
+    <section class="page" id="page-clients" hidden>
+      <div class="toolbar">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Cari client..."></div>
+        <button class="btn btn-brand" onclick="openDrawer('client')">+ Tambah Client</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <table>
+          <tr><th>Nama</th><th>Perusahaan</th><th>Label</th><th>Project Aktif</th><th>Total Ditagih</th></tr>
+          <tr class="row-clickable" onclick="openDrawer('client')"><td><b>Sri Wulandari</b></td><td>Katering Bu Sri</td><td><span class="tag">VIP</span></td><td>2</td><td>Rp 18.500.000</td></tr>
+          <tr class="row-clickable" onclick="openDrawer('client')"><td><b>Toko Sinar Elektronik</b></td><td>Sinar Group</td><td><span class="tag">Retail</span></td><td>1</td><td>Rp 6.200.000</td></tr>
+          <tr class="row-clickable" onclick="openDrawer('client')"><td><b>Kopi Kenangan Timur</b></td><td>Kenangan Timur</td><td><span class="tag">Baru</span></td><td>1</td><td>Rp 3.000.000</td></tr>
+          <tr class="row-clickable" onclick="openDrawer('client')"><td><b>Studio Ranting</b></td><td>Ranting Kreatif</td><td><span class="tag">Agensi</span></td><td>3</td><td>Rp 24.900.000</td></tr>
+          <tr class="row-clickable" onclick="openDrawer('client')"><td><b>Bengkel Jaya Motor</b></td><td>Jaya Motor</td><td><span class="tag">Retail</span></td><td>0</td><td>Rp 1.200.000</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section class="page" id="page-projects" hidden>
+      <div class="toolbar">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Cari project..."></div>
+        <button class="btn btn-brand">+ Project Baru</button>
+      </div>
+      <div class="project-grid">
+        <div class="card project-card">
+          <span class="pill pill-warning">Berjalan</span>
+          <h4 style="margin-top:10px;">Website Katering Bu Sri</h4>
+          <div class="client">Katering Bu Sri</div>
+          <div class="progress-track"><div class="progress-fill" style="width:65%;"></div></div>
+          <div class="project-meta"><span>65% selesai</span><span>Deadline 2 Agu</span></div>
+          <div class="avatars-stack"><div class="avatar">R</div><div class="avatar">N</div></div>
+        </div>
+        <div class="card project-card">
+          <span class="pill pill-success">Selesai</span>
+          <h4 style="margin-top:10px;">Rebranding Toko Sinar</h4>
+          <div class="client">Sinar Group</div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div>
+          <div class="project-meta"><span>100% selesai</span><span>Selesai 10 Jul</span></div>
+          <div class="avatars-stack"><div class="avatar">D</div></div>
+        </div>
+        <div class="card project-card">
+          <span class="pill pill-danger">Mendekati Deadline</span>
+          <h4 style="margin-top:10px;">Campaign Sosmed Ranting</h4>
+          <div class="client">Studio Ranting</div>
+          <div class="progress-track"><div class="progress-fill" style="width:40%;"></div></div>
+          <div class="project-meta"><span>40% selesai</span><span>Deadline 25 Jul</span></div>
+          <div class="avatars-stack"><div class="avatar">N</div><div class="avatar">R</div><div class="avatar">D</div></div>
+        </div>
+        <div class="card project-card">
+          <span class="pill pill-muted">Draft</span>
+          <h4 style="margin-top:10px;">Katalog Produk Kenangan</h4>
+          <div class="client">Kopi Kenangan Timur</div>
+          <div class="progress-track"><div class="progress-fill" style="width:10%;"></div></div>
+          <div class="project-meta"><span>10% selesai</span><span>Belum ada deadline</span></div>
+          <div class="avatars-stack"><div class="avatar">D</div></div>
+        </div>
+        <div class="card project-card">
+          <span class="pill pill-warning">Berjalan</span>
+          <h4 style="margin-top:10px;">Company Profile Jaya Motor</h4>
+          <div class="client">Jaya Motor</div>
+          <div class="progress-track"><div class="progress-fill" style="width:80%;"></div></div>
+          <div class="project-meta"><span>80% selesai</span><span>Deadline 30 Jul</span></div>
+          <div class="avatars-stack"><div class="avatar">R</div></div>
+        </div>
+        <div class="card project-card">
+          <span class="pill pill-warning">Berjalan</span>
+          <h4 style="margin-top:10px;">Landing Page Ranting.co</h4>
+          <div class="client">Studio Ranting</div>
+          <div class="progress-track"><div class="progress-fill" style="width:55%;"></div></div>
+          <div class="project-meta"><span>55% selesai</span><span>Deadline 8 Agu</span></div>
+          <div class="avatars-stack"><div class="avatar">N</div><div class="avatar">D</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INVOICES LIST ===== -->
+    <section class="page" id="page-invoices" hidden>
+      <div class="toolbar">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Cari invoice..."></div>
+        <button class="btn btn-brand" onclick="goto('invoice-new')">+ Buat Invoice</button>
+      </div>
+      <div class="card" style="padding:0;">
+        <table>
+          <tr><th>No. Invoice</th><th>Client</th><th>Tanggal</th><th>Jumlah</th><th>Status</th><th></th></tr>
+          <tr class="row-clickable" onclick="goto('invoice-detail')"><td><b>INV-0092</b></td><td>Studio Ranting</td><td>21 Jul 2026</td><td>Rp 8.500.000</td><td><span class="pill pill-warning">Pending</span></td><td>→</td></tr>
+          <tr class="row-clickable" onclick="goto('invoice-detail')"><td><b>INV-0091</b></td><td>Katering Bu Sri</td><td>18 Jul 2026</td><td>Rp 4.200.000</td><td><span class="pill pill-danger">Overdue</span></td><td>→</td></tr>
+          <tr class="row-clickable" onclick="goto('invoice-detail')"><td><b>INV-0090</b></td><td>Jaya Motor</td><td>15 Jul 2026</td><td>Rp 1.200.000</td><td><span class="pill pill-success">Paid</span></td><td>→</td></tr>
+          <tr class="row-clickable" onclick="goto('invoice-detail')"><td><b>INV-0089</b></td><td>Toko Sinar</td><td>10 Jul 2026</td><td>Rp 6.200.000</td><td><span class="pill pill-success">Paid</span></td><td>→</td></tr>
+          <tr id="new-invoice-row" hidden class="row-clickable" onclick="goto('invoice-detail')"><td><b>INV-0093</b></td><td id="ni-client">Kopi Kenangan Timur</td><td>23 Jul 2026</td><td id="ni-total">Rp 3.000.000</td><td id="ni-status"><span class="pill pill-muted">Draft</span></td><td>→</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== INVOICE NEW ===== -->
+    <section class="page" id="page-invoice-new" hidden>
+      <button class="btn" onclick="goto('invoices')" style="margin-bottom:16px;">← Kembali ke Invoice</button>
+      <div class="invoice-form-grid">
+        <div class="card">
+          <h3 style="margin-bottom:16px;">Invoice Baru</h3>
+          <div class="field">
+            <label>Client</label>
+            <select id="inv-client-select" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;">
+              <option>Kopi Kenangan Timur</option>
+              <option>Sri Wulandari — Katering Bu Sri</option>
+              <option>Studio Ranting</option>
+              <option>Bengkel Jaya Motor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tanggal Jatuh Tempo</label>
+            <input type="text" value="6 Agustus 2026">
+          </div>
+          <label style="font-size:13px;font-weight:600;display:block;margin:18px 0 8px 0;">Rincian Pekerjaan</label>
+          <div class="line-item">
+            <input value="Desain kemasan produk"><input value="1"><input value="2.000.000"><button class="remove-line">✕</button>
+          </div>
+          <div class="line-item">
+            <input value="Sesi foto produk (setengah hari)"><input value="1"><input value="1.000.000"><button class="remove-line">✕</button>
+          </div>
+          <button class="btn" style="margin-top:6px;">+ Tambah Baris</button>
+        </div>
+        <div class="summary-box">
+          <h4 style="margin-bottom:14px;font-size:14px;">Ringkasan</h4>
+          <div class="summary-row"><span>Subtotal</span><span>Rp 3.000.000</span></div>
+          <div class="summary-row"><span>Pajak (0%)</span><span>Rp 0</span></div>
+          <div class="summary-row total"><span>Total</span><span>Rp 3.000.000</span></div>
+          <button class="btn btn-brand" style="width:100%;margin-top:16px;justify-content:center;" onclick="createInvoice()">Simpan Invoice</button>
+          <button class="btn" style="width:100%;margin-top:8px;justify-content:center;">Simpan sebagai Draft</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INVOICE DETAIL ===== -->
+    <section class="page" id="page-invoice-detail" hidden>
+      <button class="btn" onclick="goto('invoices')" style="margin-bottom:16px;">← Kembali ke Invoice</button>
+      <div class="invoice-form-grid">
+        <div class="invoice-doc">
+          <div class="invoice-doc-head">
+            <div>
+              <h1 id="idoc-client">Kopi Kenangan Timur</h1>
+              <div class="num">Invoice <span id="idoc-num">INV-0093</span> · Jatuh tempo 6 Agu 2026</div>
+            </div>
+            <span class="pill pill-muted" id="idoc-status">Draft</span>
+          </div>
+          <table>
+            <tr><th>Deskripsi</th><th>Qty</th><th>Total</th></tr>
+            <tr><td>Desain kemasan produk</td><td>1</td><td>Rp 2.000.000</td></tr>
+            <tr><td>Sesi foto produk (setengah hari)</td><td>1</td><td>Rp 1.000.000</td></tr>
+          </table>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <div style="width:220px;">
+              <div class="summary-row"><span>Subtotal</span><span>Rp 3.000.000</span></div>
+              <div class="summary-row total"><span>Total</span><span id="idoc-total">Rp 3.000.000</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:14px;font-size:14px;">Aksi</h4>
+          <button class="btn btn-brand" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="sendInvoice()">✉ Kirim ke Email</button>
+          <button class="btn" style="width:100%;justify-content:center;">⭳ Download PDF</button>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);">
+            Client akan menerima invoice ini ke alamat email yang terdaftar, lengkap dengan tautan pembayaran.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CALENDAR ===== -->
+    <section class="page" id="page-calendar" hidden>
+      <div class="toolbar"><h3>Juli 2026</h3><div><button class="btn">← Sebelumnya</button> <button class="btn">Berikutnya →</button></div></div>
+      <div class="cal-grid">
+        <div class="cal-day dow">Sen</div><div class="cal-day dow">Sel</div><div class="cal-day dow">Rab</div><div class="cal-day dow">Kam</div><div class="cal-day dow">Jum</div><div class="cal-day dow">Sab</div><div class="cal-day dow">Min</div>
+        <div class="cal-day"><div class="num">20</div></div>
+        <div class="cal-day"><div class="num">21</div><div class="cal-event">Meeting Ranting</div></div>
+        <div class="cal-day"><div class="num">22</div></div>
+        <div class="cal-day today"><div class="num">23</div><div class="cal-event reminder">Follow up INV-0091</div></div>
+        <div class="cal-day"><div class="num">24</div></div>
+        <div class="cal-day"><div class="num">25</div><div class="cal-event deadline">Deadline Campaign Ranting</div></div>
+        <div class="cal-day"><div class="num">26</div></div>
+        <div class="cal-day"><div class="num">27</div></div>
+        <div class="cal-day"><div class="num">28</div></div>
+        <div class="cal-day"><div class="num">29</div></div>
+        <div class="cal-day"><div class="num">30</div><div class="cal-event deadline">Deadline Jaya Motor</div></div>
+        <div class="cal-day"><div class="num">31</div></div>
+        <div class="cal-day"><div class="num">1</div></div>
+        <div class="cal-day"><div class="num">2</div><div class="cal-event deadline">Deadline Bu Sri</div></div>
+      </div>
+    </section>
+
+    <!-- ===== TEAM ===== -->
+    <section class="page" id="page-team" hidden>
+      <div class="toolbar"><div></div><button class="btn btn-brand">+ Undang Anggota</button></div>
+      <div class="team-grid">
+        <div class="card team-card"><div class="top"><div class="avatar">R</div>Rafi Pratama<div class="status-dot online" style="position:absolute;"></div></div></div>
+      </div>
+      <div class="team-grid" style="margin-top:-16px;">
+        <div class="card team-card">
+          <div class="top"><div class="avatar">R</div>
+            <div><div class="name">Rafi Pratama</div><div class="role">Desainer</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:70%"></div></div>
+          <div class="project-meta"><span>3 task aktif</span><span style="color:var(--success);font-weight:700;">● Online</span></div>
+        </div>
+        <div class="card team-card">
+          <div class="top"><div class="avatar">N</div>
+            <div><div class="name">Nadia Salsabila</div><div class="role">Project Manager</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:45%"></div></div>
+          <div class="project-meta"><span>5 task aktif</span><span style="color:var(--success);font-weight:700;">● Online</span></div>
+        </div>
+        <div class="card team-card">
+          <div class="top"><div class="avatar">D</div>
+            <div><div class="name">Dian Kusuma</div><div class="role">Pemilik</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+          <div class="project-meta"><span>1 task aktif</span><span style="color:var(--success);font-weight:700;">● Online</span></div>
+        </div>
+        <div class="card team-card">
+          <div class="top"><div class="avatar">B</div>
+            <div><div class="name">Bagas Setiawan</div><div class="role">Developer</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:30%"></div></div>
+          <div class="project-meta"><span>2 task aktif</span><span style="color:var(--faint);font-weight:700;">● Offline</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== NOTIFICATIONS ===== -->
+    <section class="page" id="page-notifications" hidden>
+      <div class="card">
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:var(--success-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div><div class="txt"><b>INV-0090</b> telah dibayar oleh Jaya Motor</div><div class="time">1 jam lalu</div></div>
+        </div>
+        <div class="notif-item unread" id="notif-sent" hidden>
+          <div class="notif-icon" style="background:#EEF0FE;"><svg viewBox="0 0 24 24" fill="none" stroke="#5B5CEB" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+          <div><div class="txt">Invoice <b id="notif-sent-num">INV-0093</b> terkirim ke <span id="notif-sent-client">Kopi Kenangan Timur</span></div><div class="time">Baru saja</div></div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:var(--warning-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.5 18a1.8 1.8 0 0 0 1.6 2.7h15.8a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0z"/></svg></div>
+          <div><div class="txt">Project <b>Campaign Sosmed Ranting</b> mendekati deadline (2 hari lagi)</div><div class="time">3 jam lalu</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon" style="background:var(--danger-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <div><div class="txt"><b>INV-0091</b> jatuh tempo dan belum dibayar</div><div class="time">Kemarin</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon" style="background:#EEF0FE;"><svg viewBox="0 0 24 24" fill="none" stroke="#5B5CEB" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/></svg></div>
+          <div><div class="txt">Client baru <b>Kopi Kenangan Timur</b> ditambahkan oleh Dian</div><div class="time">2 hari lalu</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="page" id="page-settings" hidden>
+      <div class="settings-layout">
+        <div class="settings-tabs">
+          <button class="active">Profile</button>
+          <button>Company</button>
+          <button>Billing</button>
+          <button>Security</button>
+          <button>Notification</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:18px;">Profile</h3>
+          <div class="form-row">
+            <div class="field"><label>Nama Lengkap</label><input value="Dian Kusuma"></div>
+            <div class="field"><label>Email</label><input value="dian@rumahkopi.id"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>No. Telepon</label><input value="+62 812-3456-7890"></div>
+            <div class="field"><label>Jabatan</label><input value="Pemilik"></div>
+          </div>
+          <button class="btn btn-brand">Simpan Perubahan</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============ DRAWERS ============ -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer-client">
+  <div class="drawer-head"><h3>Detail Client</h3><button class="drawer-close" onclick="closeDrawer()">✕</button></div>
+  <div class="field"><label>Nama</label><input value="Sri Wulandari"></div>
+  <div class="field"><label>Perusahaan</label><input value="Katering Bu Sri"></div>
+  <div class="field"><label>Email</label><input value="sri@bukatering.id"></div>
+  <div class="field"><label>Telepon</label><input value="+62 813-1122-3344"></div>
+  <div class="field"><label>Label</label><input value="VIP"></div>
+  <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
+    <div class="section-row"><h3 style="font-size:14px;">Project Terkait</h3></div>
+    <div class="activity-item"><div class="activity-dot"></div><div class="t">Website Katering Bu Sri — 65%</div></div>
+  </div>
+  <button class="btn btn-brand" style="width:100%;justify-content:center;margin-top:20px;" onclick="closeDrawer()">Simpan</button>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div id="toast"><div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div><span id="toast-msg">Berhasil disimpan</span></div>
+
+<script>
+function goto(page){
+  document.querySelectorAll('.page').forEach(p=>p.hidden = true);
+  document.getElementById('page-'+page).hidden = false;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  var navMap = {dashboard:'dashboard',clients:'clients',projects:'projects',invoices:'invoices','invoice-new':'invoices','invoice-detail':'invoices',calendar:'calendar',team:'team',notifications:'notifications',settings:'settings'};
+  var navBtn = document.querySelector('[data-page="'+navMap[page]+'"]');
+  if(navBtn) navBtn.classList.add('active');
+  var titles = {dashboard:'Dashboard',clients:'Client',projects:'Project',invoices:'Invoice','invoice-new':'Invoice Baru','invoice-detail':'Detail Invoice',calendar:'Calendar',team:'Team',notifications:'Notification',settings:'Settings'};
+  document.getElementById('page-title').innerText = titles[page];
+  window.scrollTo(0,0);
+}
+
+function doLogin(){
+  document.getElementById('login-screen').hidden = true;
+  document.getElementById('app-shell').hidden = false;
+}
+
+function openDrawer(name){
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('drawer-'+name).classList.add('show');
+}
+function closeDrawer(){
+  document.getElementById('overlay').classList.remove('show');
+  document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('show'));
+}
+
+function toggleWireframe(){
+  document.body.classList.toggle('wireframe');
+  document.getElementById('wf-switch').classList.toggle('on');
+}
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  document.getElementById('toast-msg').innerText = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+function createInvoice(){
+  document.getElementById('new-invoice-row').hidden = false;
+  showToast('Invoice INV-0093 berhasil dibuat');
+  setTimeout(function(){ goto('invoice-detail'); }, 400);
+}
+
+function sendInvoice(){
+  document.getElementById('idoc-status').outerHTML = '<span class="pill pill-warning" id="idoc-status">Pending</span>';
+  document.getElementById('ni-status').innerHTML = '<span class="pill pill-warning">Pending</span>';
+  document.getElementById('notif-sent').hidden = false;
+  showToast('Invoice terkirim ke email Kopi Kenangan Timur');
+}
+</script>
+</body>
+</html>

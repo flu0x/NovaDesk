@@ -1,0 +1,70 @@
+# Lisensi Penggunaan
+
+**Deliverable:** Design System, Prototype, dan Aset UI/UX NovaDesk
+**Dibuat untuk:** NovaDesk
+**Tanggal:** 23 Juli 2026
+
+---
+
+## 1. Cakupan
+
+Lisensi ini berlaku untuk seluruh isi paket deliverable ini:
+
+- `CASE_STUDY.md`
+- `index.html`
+- `README.md`
+- `LICENSE`
+- Seluruh isi folder `screenshots/`, termasuk:
+  - `cover.svg`
+  - `01-login.png`
+  - `02-dashboard.png`
+  - `03-clients.png`
+  - `04-projects.png`
+  - `05-invoices.png`
+  - `06-invoice-detail.png`
+  - `07-calendar.png`
+  - `08-team.png`
+  - `09-notifications.png`
+  - `10-settings.png`
+
+Disebut sebagai **"Karya"** di bawah ini.
+
+## 2. Status Kepemilikan
+
+Karya ini adalah **draf/prototype tahap awal** yang dibuat sebagai bagian dari proses seleksi/proposal, sebagaimana diminta dalam Project Brief. Hak cipta atas Karya tetap berada pada desainer/pembuat sampai terjadi kesepakatan kerja sama resmi dan pembayaran sebagaimana diatur di bawah.
+
+## 3. Hak Penggunaan oleh NovaDesk
+
+Selama tahap evaluasi (sebelum kesepakatan resmi), NovaDesk diberikan izin untuk:
+
+- Melihat, membuka, dan menguji Karya secara internal untuk keperluan evaluasi.
+- Membagikan Karya kepada pihak internal (tim, investor, atau pengambil keputusan) untuk keperluan evaluasi yang sama.
+
+NovaDesk **tidak** diberikan izin untuk, sebelum ada kesepakatan resmi dan pembayaran:
+
+- Menggunakan Karya sebagai produk final atau merilisnya ke publik/pengguna akhir.
+- Menyerahkan Karya kepada pihak ketiga (desainer/vendor lain) untuk dikembangkan lebih lanjut.
+- Mengklaim Karya sebagai hasil kerja pihak lain.
+
+## 4. Setelah Kesepakatan Resmi & Pembayaran Lunas
+
+Begitu kerja sama disepakati dan pembayaran sesuai kesepakatan (termasuk yang tercantum di Project Brief) diterima penuh, hak berikut berpindah ke NovaDesk:
+
+- Hak penuh untuk menggunakan, memodifikasi, dan mengembangkan Karya untuk produk NovaDesk, termasuk pengembangan lanjutan oleh tim atau vendor lain.
+- Hak untuk merilis Karya (dalam bentuk produk jadi) ke publik.
+
+Kredit kepada desainer asli bersifat opsional dan tidak wajib dicantumkan, kecuali disepakati lain.
+
+## 5. Batasan
+
+- Karya ini adalah **prototype/mockup untuk keperluan presentasi**, bukan kode produksi. Tidak ada jaminan bahwa struktur kode HTML/CSS di dalamnya siap dipakai langsung sebagai produk akhir tanpa pengembangan lebih lanjut oleh tim engineering.
+- Data (nama client, angka invoice, dsb.) di dalam prototype adalah **data contoh**, bukan data nyata.
+- Palet warna, tipografi (Inter), dan referensi gaya (Linear, Notion, Stripe, Slack, Framer) mengikuti Project Brief yang diberikan; tidak ada klaim kepemilikan atas font atau merek yang direferensikan.
+
+## 6. Tidak Ada Jaminan
+
+Karya diberikan "sebagaimana adanya" untuk keperluan evaluasi desain. Tidak ada jaminan tersurat maupun tersirat atas kesesuaian untuk tujuan tertentu di luar evaluasi ini.
+
+---
+
+*Jika NovaDesk berminat melanjutkan kerja sama, ketentuan di atas dapat dituangkan ulang menjadi kontrak kerja formal sesuai kebutuhan kedua pihak.*
